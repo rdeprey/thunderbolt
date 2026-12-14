@@ -7,7 +7,8 @@ import { useAuth, useDatabase } from '@/contexts'
 import { useSignInModal } from '@/contexts/sign-in-modal-context'
 import { exportUserData, importUserData, summarizeExportEnvelope, type ExportSummary } from '@/dal'
 import { downloadJson, exportFilenameFor } from '@/lib/export-download'
-import { readJsonFile } from '@/lib/import-upload'
+import { readJsonFiles } from '@/lib/import-upload'
+import { prepareConversationImport, type ConversationImportStats } from '@/lib/conversation-import'
 import { useLocalStorage } from '@/hooks/use-local-storage'
 import { useLocationNameDisplay } from '@/hooks/use-location-name-display'
 import { fetchEnglishLocationName, type LocationData } from '@/lib/locations'
@@ -65,7 +66,7 @@ import { usePowerSyncStatus } from '@/hooks/use-powersync-status'
 import { useSyncEnabledToggle } from '@/hooks/use-sync-enabled-toggle'
 import { SettingsPageShell } from '@/components/settings/settings-list'
 
-type PendingImport = { payload: unknown } & ExportSummary
+type PendingImport = { payload: unknown; source?: string; stats?: ConversationImportStats } & ExportSummary
 
 type PreferencesState = {
   isResetting: boolean
@@ -422,21 +423,34 @@ const PreferencesSettingsPage = ({ isStandalone = isTauri }: { isStandalone?: ()
   }
 
   const handleImportFileSelected = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0]
+    const files = Array.from(event.target.files ?? [])
     // Reset the input value so re-picking the same file fires `change` again.
     event.target.value = ''
-    if (!file) {
+    if (!files.length) {
       return
     }
     dispatch({ type: 'CLEAR_IMPORT_FEEDBACK' })
+    dispatch({ type: 'SET_IS_IMPORTING', payload: true })
     try {
-      const payload = await readJsonFile(file)
+      const payloads = await readJsonFiles(files)
+      const converted = prepareConversationImport(payloads)
+      const payload = converted?.payload ?? (payloads.length === 1 ? payloads[0] : null)
       const summary = summarizeExportEnvelope(payload, session?.user?.email ?? null)
       if (!summary) {
-        dispatch({ type: 'SET_IMPORT_ERROR', payload: t`This file doesn't look like a ${appName} export.` })
+        dispatch({
+          type: 'SET_IMPORT_ERROR',
+          payload: t`Select a ${appName} backup or ChatGPT conversations JSON files.`,
+        })
         return
       }
-      dispatch({ type: 'SET_PENDING_IMPORT', payload: { payload, ...summary } })
+      dispatch({
+        type: 'SET_PENDING_IMPORT',
+        payload: {
+          payload,
+          ...summary,
+          ...(converted && { source: converted.source, stats: converted.stats, exportedAtLabel: null }),
+        },
+      })
     } catch (error) {
       console.error('Failed to read import file:', error)
       // `readJsonFile` reports the specific problem (an oversized file names its
@@ -446,6 +460,8 @@ const PreferencesSettingsPage = ({ isStandalone = isTauri }: { isStandalone?: ()
         type: 'SET_IMPORT_ERROR',
         payload: error instanceof Error ? error.message : t`Could not read the import file.`,
       })
+    } finally {
+      dispatch({ type: 'SET_IS_IMPORTING', payload: false })
     }
   }
 
@@ -1113,7 +1129,10 @@ const PreferencesSettingsPage = ({ isStandalone = isTauri }: { isStandalone?: ()
                   <Trans>Import Your Data</Trans>
                 </label>
                 <p id="import-data-description" className="text-sm text-muted-foreground">
-                  <Trans>Import your data from previously exported JSON.</Trans>
+                  <Trans>
+                    Import a backup or ChatGPT chats. Unzip your ChatGPT export, then select conversations.json or all
+                    conversations-NNN.json files (200 MB total).
+                  </Trans>
                 </p>
                 {importError && (
                   <p id="import-data-error" className="text-sm text-destructive" role="alert">
@@ -1129,11 +1148,17 @@ const PreferencesSettingsPage = ({ isStandalone = isTauri }: { isStandalone?: ()
                   ref={importFileInputRef}
                   type="file"
                   accept="application/json,.json"
-                  className="hidden"
+                  multiple
+                  disabled={isImporting}
+                  aria-label={t`Choose import files`}
+                  aria-describedby="import-data-description"
+                  className="sr-only focus:not-sr-only"
+                  aria-invalid={Boolean(importError)}
                   onChange={handleImportFileSelected}
                 />
                 <Button
                   id="import-data-button"
+                  type="button"
                   variant="secondary"
                   disabled={isImporting}
                   aria-busy={isImporting}
@@ -1201,20 +1226,60 @@ const PreferencesSettingsPage = ({ isStandalone = isTauri }: { isStandalone?: ()
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              <Trans>Import this backup?</Trans>
+              {pendingImport?.source ? <Trans>Import these conversations?</Trans> : <Trans>Import this backup?</Trans>}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {pendingImport && (
                 <>
-                  {importSummary(pendingImport.totalRows)}{' '}
-                  <Trans>
-                    Rows that share an ID with existing data will be overwritten with the file's version and synced to
-                    your other devices. This can't be undone.
-                  </Trans>
+                  {pendingImport.stats ? (
+                    <>
+                      {plural(pendingImport.stats.importedConversations, {
+                        one: 'This export contains # readable conversation.',
+                        other: 'This export contains # readable conversations.',
+                      })}{' '}
+                      {plural(pendingImport.stats.importedMessages, {
+                        one: '# message will be imported.',
+                        other: '# messages will be imported.',
+                      })}{' '}
+                      <Trans>
+                        Only the selected conversation branch and readable user and assistant text are imported.
+                        Attachments, tool calls, and hidden messages are omitted. Each import creates new copies and
+                        syncs them to your other devices.
+                      </Trans>
+                    </>
+                  ) : (
+                    <>
+                      {importSummary(pendingImport.totalRows)}{' '}
+                      <Trans>
+                        Rows that share an ID with existing data will be overwritten with the file's version and synced
+                        to your other devices. This can't be undone.
+                      </Trans>
+                    </>
+                  )}
                 </>
               )}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {pendingImport?.stats && (
+            <p className="text-sm text-muted-foreground">
+              {plural(pendingImport.stats.inputConversations - pendingImport.stats.importedConversations, {
+                one: '# empty conversation skipped.',
+                other: '# empty conversations skipped.',
+              })}{' '}
+              {plural(pendingImport.stats.omittedMessages, {
+                one: '# unsupported or empty message skipped.',
+                other: '# unsupported or empty messages skipped.',
+              })}{' '}
+              {plural(pendingImport.stats.omittedContentParts, {
+                one: '# attachment or unsupported content part skipped.',
+                other: '# attachments or unsupported content parts skipped.',
+              })}{' '}
+              {plural(pendingImport.stats.unselectedNodes, {
+                one: '# message entry from other branches skipped.',
+                other: '# message entries from other branches skipped.',
+              })}
+            </p>
+          )}
           {pendingImport?.accountMismatch && (
             <p className="text-sm text-destructive font-medium" role="alert">
               <Trans>
@@ -1233,7 +1298,10 @@ const PreferencesSettingsPage = ({ isStandalone = isTauri }: { isStandalone?: ()
               <Trans>Cancel</Trans>
             </AlertDialogCancel>
             <AlertDialogAction
-              onClick={handleConfirmImport}
+              onClick={(event) => {
+                event.preventDefault()
+                void handleConfirmImport()
+              }}
               disabled={isImporting}
               aria-busy={isImporting}
               variant="destructive"

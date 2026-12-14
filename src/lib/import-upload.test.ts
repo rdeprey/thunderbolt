@@ -4,7 +4,7 @@
 
 import { describe, expect, it } from 'bun:test'
 import { ImportFormatError } from '@/dal'
-import { readJsonFile } from './import-upload'
+import { readJsonFile, readJsonFiles } from './import-upload'
 
 const fileOf = (name: string, content: string): File => new File([content], name, { type: 'application/json' })
 
@@ -41,5 +41,21 @@ describe('readJsonFile', () => {
     await expect(readJsonFile(file)).rejects.toBeInstanceOf(ImportFormatError)
     await expect(readJsonFile(file)).rejects.toThrow(/huge\.json/)
     await expect(readJsonFile(file)).rejects.toThrow(/too large/i)
+  })
+})
+
+describe('readJsonFiles', () => {
+  it('reads split files in selection order', async () => {
+    expect(await readJsonFiles([new File(['[1]'], 'one.json'), new File(['[2]'], 'two.json')])).toEqual([[1], [2]])
+  })
+  it('checks the total size before reading any file', async () => {
+    const file = new File(['[]'], 'part.json')
+    Object.defineProperty(file, 'size', { value: 110 * 1024 * 1024 })
+    Object.defineProperty(file, 'text', {
+      value: () => {
+        throw new Error('must not read')
+      },
+    })
+    await expect(readJsonFiles([file, file])).rejects.toThrow('200 MB')
   })
 })

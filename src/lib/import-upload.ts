@@ -37,3 +37,15 @@ export const readJsonFile = async (file: File): Promise<unknown> => {
     throw new SyntaxError(`Could not parse "${file.name}" as JSON: ${reason}`, { cause: error })
   }
 }
+
+/** Read a selection with one shared memory limit, before allocating any file contents. */
+export const readJsonFiles = async (files: readonly File[]): Promise<unknown[]> => {
+  if (files.reduce((total, file) => total + file.size, 0) > maxImportBytes) {
+    throw new ImportFormatError('The selected files exceed the 200 MB import limit. Select fewer files.')
+  }
+  const payloads: unknown[] = []
+  for (const file of files) {
+    payloads.push(await readJsonFile(file))
+  }
+  return payloads
+}

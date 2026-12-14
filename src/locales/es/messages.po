@@ -21,6 +21,22 @@ msgstr "«{filename}» es demasiado grande (máx. {maxMegabytes} MB)."
 msgid "\"{filename}\" isn't a supported file type."
 msgstr "«{filename}» no es un tipo de archivo compatible."
 
+#. placeholder {0}: pendingImport.stats.omittedContentParts
+#. js-lingui:icu=%7B0%2C+plural%2C+one+%7B%23+attachment+or+unsupported+content+part+skipped.%7D+other+%7B%23+attachments+or+unsupported+content+parts+skipped.%7D%7D&pluralize_on=0
+#: src/settings/preferences.tsx
+msgid "# attachment or unsupported content part skipped."
+msgid_plural "# attachments or unsupported content parts skipped."
+msgstr[0] ""
+msgstr[1] ""
+
+#. placeholder {0}: pendingImport.stats.inputConversations - pendingImport.stats.importedConversations
+#. js-lingui:icu=%7B0%2C+plural%2C+one+%7B%23+empty+conversation+skipped.%7D+other+%7B%23+empty+conversations+skipped.%7D%7D&pluralize_on=0
+#: src/settings/preferences.tsx
+msgid "# empty conversation skipped."
+msgid_plural "# empty conversations skipped."
+msgstr[0] ""
+msgstr[1] ""
+
 #. placeholder {0}: items.length
 #. js-lingui:icu=%7B0%2C+plural%2C+one+%7B%23+item+selected%7D+other+%7B%23+items+selected%7D%7D&pluralize_on=0
 #: src/components/embedded/surface-selection-bar.tsx
@@ -38,6 +54,30 @@ msgstr[0] "# servidor MCP"
 msgstr[1] "# servidores MCP"
 msgstr[2] "# servidores MCP"
 
+#. placeholder {0}: pendingImport.stats.unselectedNodes
+#. js-lingui:icu=%7B0%2C+plural%2C+one+%7B%23+message+entry+from+other+branches+skipped.%7D+other+%7B%23+message+entries+from+other+branches+skipped.%7D%7D&pluralize_on=0
+#: src/settings/preferences.tsx
+msgid "# message entry from other branches skipped."
+msgid_plural "# message entries from other branches skipped."
+msgstr[0] ""
+msgstr[1] ""
+
+#. placeholder {0}: pendingImport.stats.importedMessages
+#. js-lingui:icu=%7B0%2C+plural%2C+one+%7B%23+message+will+be+imported.%7D+other+%7B%23+messages+will+be+imported.%7D%7D&pluralize_on=0
+#: src/settings/preferences.tsx
+msgid "# message will be imported."
+msgid_plural "# messages will be imported."
+msgstr[0] ""
+msgstr[1] ""
+
+#. placeholder {0}: pendingImport.stats.unselectedNodes
+#. js-lingui:icu=%7B0%2C+plural%2C+one+%7B%23+node+from+other+branches+skipped.%7D+other+%7B%23+nodes+from+other+branches+skipped.%7D%7D&pluralize_on=0
+#: src/settings/preferences.tsx
+#~ msgid "# node from other branches skipped."
+#~ msgid_plural "# nodes from other branches skipped."
+#~ msgstr[0] ""
+#~ msgstr[1] ""
+
 #. placeholder {0}: tools.length
 #. js-lingui:icu=%7B0%2C+plural%2C+one+%7B%23+tool%7D+other+%7B%23+tools%7D%7D&pluralize_on=0
 #: src/components/available-tools.tsx
@@ -47,6 +87,14 @@ msgstr[0] "# herramienta"
 msgstr[1] "# herramientas"
 msgstr[2] "# herramientas"
 
+#. placeholder {0}: pendingImport.stats.omittedMessages
+#. js-lingui:icu=%7B0%2C+plural%2C+one+%7B%23+unsupported+or+empty+message+skipped.%7D+other+%7B%23+unsupported+or+empty+messages+skipped.%7D%7D&pluralize_on=0
+#: src/settings/preferences.tsx
+msgid "# unsupported or empty message skipped."
+msgid_plural "# unsupported or empty messages skipped."
+msgstr[0] ""
+msgstr[1] ""
+
 #. placeholder {0}: items.length
 #. js-lingui:icu=%7B0%2C+plural%2C+one+%7BAsk+about+it%7D+other+%7BAsk+about+them%7D%7D&pluralize_on=0
 #: src/components/embedded/surface-selection-bar.tsx
@@ -54,6 +102,14 @@ msgstr[2] "# herramientas"
 #~ msgid_plural "Ask about them"
 #~ msgstr[0] ""
 #~ msgstr[1] ""
+
+#. placeholder {0}: pendingImport.stats.importedConversations
+#. js-lingui:icu=%7B0%2C+plural%2C+one+%7BThis+export+contains+%23+readable+conversation.%7D+other+%7BThis+export+contains+%23+readable+conversations.%7D%7D&pluralize_on=0
+#: src/settings/preferences.tsx
+msgid "This export contains # readable conversation."
+msgid_plural "This export contains # readable conversations."
+msgstr[0] ""
+msgstr[1] ""
 
 #. placeholder {0}: app.name
 #: src/mini-apps/mini-app-page.tsx
@@ -793,6 +849,10 @@ msgstr "Elige un icono para {label}"
 #: src/components/ui/searchable-menu/searchable-menu.tsx
 msgid "Choose an option"
 msgstr "Elige una opción"
+
+#: src/settings/preferences.tsx
+msgid "Choose import files"
+msgstr ""
 
 #: src/components/ui/model-selector/model-selector.tsx
 msgid "Choose model"
@@ -2238,6 +2298,10 @@ msgid "Import"
 msgstr "Importar"
 
 #: src/settings/preferences.tsx
+msgid "Import a backup or ChatGPT chats. Unzip your ChatGPT export, then select conversations.json or all conversations-NNN.json files (200 MB total)."
+msgstr ""
+
+#: src/settings/preferences.tsx
 msgid "Import Data"
 msgstr "Importar datos"
 
@@ -2250,6 +2314,10 @@ msgid "Import Servers"
 msgstr "Importar servidores"
 
 #: src/settings/preferences.tsx
+msgid "Import these conversations?"
+msgstr ""
+
+#: src/settings/preferences.tsx
 msgid "Import this backup?"
 msgstr "¿Importar esta copia de seguridad?"
 
@@ -2258,8 +2326,8 @@ msgid "Import Your Data"
 msgstr "Importar tus datos"
 
 #: src/settings/preferences.tsx
-msgid "Import your data from previously exported JSON."
-msgstr "Importa tus datos desde un JSON exportado anteriormente."
+#~ msgid "Import your data from previously exported JSON."
+#~ msgstr "Importa tus datos desde un JSON exportado anteriormente."
 
 #: src/settings/connections/mcp-server-form.tsx
 #: src/settings/preferences.tsx
@@ -2941,6 +3009,10 @@ msgstr "Acceso a OneDrive"
 #: src/components/ui/model-selector/model-selector.tsx
 msgid "Only available in private chats."
 msgstr "Solo disponible en chats privados."
+
+#: src/settings/preferences.tsx
+msgid "Only the selected conversation branch and readable user and assistant text are imported. Attachments, tool calls, and hidden messages are omitted. Each import creates new copies and syncs them to your other devices."
+msgstr ""
 
 #: src/components/sync-setup/approval-waiting-step.tsx
 msgid "Open {appName} on one of your trusted devices and go to Settings → Devices to approve this device."
@@ -3638,6 +3710,10 @@ msgstr "Consulta la ecuación en la pantalla."
 #: src/components/artifact/selectable-artifact.tsx
 #: src/mini-apps/mini-app-page.tsx
 msgid "Select"
+msgstr ""
+
+#: src/settings/preferences.tsx
+msgid "Select a {appName} backup or ChatGPT conversations JSON files."
 msgstr ""
 
 #: src/widgets/ask/display.tsx
@@ -4371,8 +4447,8 @@ msgid "This device was signed out remotely and its local data has been cleared."
 msgstr ""
 
 #: src/settings/preferences.tsx
-msgid "This file doesn't look like a {appName} export."
-msgstr "Este archivo no parece ser una exportación de {appName}."
+#~ msgid "This file doesn't look like a {appName} export."
+#~ msgstr "Este archivo no parece ser una exportación de {appName}."
 
 #: src/components/onboarding/onboarding-location-step.tsx
 msgid "This helps us personalize your experience with local settings and features."
